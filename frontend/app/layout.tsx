@@ -66,7 +66,8 @@ export default function RootLayout({
       lang="en"
       className={`${jakarta.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-bg text-fg">{children}</body>
+      <body className="min-h-full flex flex-col bg-bg text-fg">{children}        <script defer src="https://command-center-artispreneur2.vercel.app/beacon.js" data-site="skillco"></script>
+    </body>
     </html>
   );
 }
