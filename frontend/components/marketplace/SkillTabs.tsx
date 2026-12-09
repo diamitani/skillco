@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { FileViewer } from "@/components/dashboard/FileViewer";
-import { cn } from "@/lib/utils";
+import { SegmentedControl } from "@/components/planes/SegmentedControl";
 
 const TABS = [
   { id: "readme", label: "README" },
@@ -14,14 +14,17 @@ export function SkillTabs({ readme, files, install }: { readme: string; files: R
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("readme");
   return (
     <div>
-      <div className="flex gap-1 border-b border-line" role="tablist">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={cn("-mb-px border-b-2 px-4 py-2 text-sm font-semibold", tab === t.id ? "border-ultra text-fg" : "border-transparent text-fg-3 hover:text-fg")}>
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        id="skill-tabs"
+        compact={false}
+        className="w-full sm:w-96 max-w-full"
+        options={TABS.map((t) => ({ label: t.label, value: t.id }))}
+        value={tab}
+        onChange={(v: string) => {
+          const next = TABS.find((t) => t.id === v);
+          if (next) setTab(next.id);
+        }}
+      />
       <div className="mt-6">
         {tab === "readme" && (
           <article className="rounded-xl border border-line bg-surface p-6">
