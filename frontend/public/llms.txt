@@ -1,0 +1,9 @@
+# SkillCo
+
+> Browse and download ready-to-install skills for AI agents. Find a skill for a task you repeat and add it to your agent.
+
+## Start here
+
+- [SkillCo home](https://skillco.work/)
+- [Browse the skill library](https://skillco.work/marketplace)
+- [Plans and pricing](https://skillco.work/pricing)
