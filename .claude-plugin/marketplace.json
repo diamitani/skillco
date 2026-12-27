@@ -1,0 +1,21 @@
+{
+  "name": "skillco",
+  "description": "369 agent skills from skillco.work, found and loaded on demand.",
+  "owner": {
+    "name": "SkillCo"
+  },
+  "plugins": [
+    {
+      "name": "skillco",
+      "source": "./plugins/skillco",
+      "description": "369 agent skills from skillco.work, found and loaded on demand.",
+      "keywords": [
+        "skills",
+        "agents",
+        "claude",
+        "codex",
+        "library"
+      ]
+    }
+  ]
+}
