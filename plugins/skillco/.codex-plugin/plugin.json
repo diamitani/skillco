@@ -1,0 +1,18 @@
+{
+  "name": "skillco",
+  "version": "1.0.0",
+  "description": "369 agent skills from skillco.work, found and loaded on demand.",
+  "author": {
+    "name": "SkillCo",
+    "url": "https://skillco.work"
+  },
+  "homepage": "https://skillco.work",
+  "keywords": [
+    "skills",
+    "agents",
+    "claude",
+    "codex",
+    "library"
+  ],
+  "skills": "./skills/"
+}
