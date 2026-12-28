@@ -4,6 +4,7 @@ import type { SkillFiles } from "@/lib/builder/schemas";
 
 import { EXPORT_FORMATS, type ExportFormat } from "@/lib/export/formats";
 export { EXPORT_FORMATS, type ExportFormat };
+import { buildPrompt, BUILD_PROMPT_FILE } from "@/lib/builder/buildPrompt";
 
 interface SkillMeta {
   slug: string;
@@ -26,6 +27,7 @@ function addSkillDir(zip: JSZip, base: string, files: SkillFiles) {
 export async function buildExport(format: ExportFormat, files: SkillFiles, slug: string, version = 1, author = "SkillCo") {
   const m = meta(files, slug, version, author);
   const zip = new JSZip();
+  if (!files[BUILD_PROMPT_FILE]) files = { ...files, [BUILD_PROMPT_FILE]: buildPrompt(m.name, m.description) };
   const root = `${m.slug}-${format}`;
 
   switch (format) {

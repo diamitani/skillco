@@ -8,6 +8,8 @@ import { SkillGlyph } from "@/components/brand/SkillGlyph";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { InstallSnippets } from "@/components/marketplace/InstallSnippets";
 import { SkillTabs } from "@/components/marketplace/SkillTabs";
+import { BuildPromptCard } from "@/components/marketplace/BuildPromptCard";
+import { buildPrompt, BUILD_PROMPT_FILE } from "@/lib/builder/buildPrompt";
 import { SKILLS, CATEGORY_META } from "@/lib/skills";
 import { readCatalogSkill } from "@/lib/catalog";
 import { parseSkillMd } from "@/lib/builder/skillmd";
@@ -65,6 +67,7 @@ export default async function SkillDetail({ params }: { params: Promise<{ id: st
         <section className="py-8">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_300px] lg:px-8">
             <div className="min-w-0">
+              <BuildPromptCard prompt={files[BUILD_PROMPT_FILE] ?? buildPrompt(skill.name, skill.description)} />
               <SkillTabs
                 readme={body || skill.description}
                 files={files}

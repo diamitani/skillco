@@ -7,6 +7,7 @@ import {
 } from "@/lib/builder/schemas";
 import { SYSTEM, intakePrompt, judgePrompt, kbBlock, planPrompt, referencesPrompt, toolsPrompt, writePrompt } from "@/lib/builder/prompts";
 import { buildFrontmatter, lintSkill, toSlug } from "@/lib/builder/skillmd";
+import { buildPrompt, BUILD_PROMPT_FILE } from "@/lib/builder/buildPrompt";
 
 /** USD per 1M tokens [input, output]; from https://ai-gateway.vercel.sh/v1/models (Nov 2026). */
 const PRICES: Record<string, [number, number]> = {
@@ -99,6 +100,7 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
   const files: SkillFiles = {};
   files["SKILL.md"] = buildFrontmatter({ name: intake.slug, description: intake.description, author: opts.author }) + body.trim() + "\n";
   files["references/tools.md"] = toolsMarkdown(tools);
+  files[BUILD_PROMPT_FILE] = buildPrompt(intake.title, intake.description);
   files["references/sources.md"] = sourcesMarkdown(cards);
   for (const ref of r4b.output.references) {
     const p = ref.path.startsWith("references/") ? ref.path : `references/${ref.path.replace(/^\/+/, "")}`;
