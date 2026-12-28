@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Nav } from "@/components/Nav";
-import { OAuthButtons } from "@/components/auth/OAuthButtons";
+import { EmailAuth } from "@/components/auth/EmailAuth";
 import { getUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 
@@ -34,9 +34,9 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
           )}
           <div className="mt-6">
             {isSupabaseConfigured() ? (
-              <OAuthButtons next={safeNext} />
+              <EmailAuth next={safeNext} />
             ) : (
-              <p className="text-sm text-fg-3">Google and GitHub sign-in will appear here once Supabase is connected.</p>
+              <p className="text-sm text-fg-3">Accounts are coming online soon.</p>
             )}
           </div>
           <p className="mt-6 text-xs text-fg-3">
