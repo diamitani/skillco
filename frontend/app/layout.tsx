@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -67,7 +68,9 @@ export default function RootLayout({
       className={`${jakarta.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-bg text-fg">{children}        <script defer src="https://diamitani-ops.vercel.app/beacon.js" data-site="skillco"></script>
-    </body>
+      <Script src="https://www.googletagmanager.com/gtag/js?id=G-1EKC3ZTDMY" strategy="afterInteractive" />
+        <Script id="ga4" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-1EKC3ZTDMY');`}</Script>
+      </body>
     </html>
   );
 }
