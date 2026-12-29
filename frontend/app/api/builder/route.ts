@@ -18,7 +18,7 @@ export const maxDuration = 300;
 export async function POST(req: NextRequest) {
   const parsed = BuildInput.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return Response.json({ error: parsed.error.flatten() }, { status: 400 });
-  if (!isAiConfigured()) return Response.json({ error: "AI Gateway is not configured (AI_GATEWAY_API_KEY or Vercel OIDC)." }, { status: 503 });
+  if (!isAiConfigured()) return Response.json({ error: "AI is not configured (GROQ_API_KEY or AI_GATEWAY_API_KEY)." }, { status: 503 });
 
   const demo = !isSupabaseConfigured() && process.env.NODE_ENV !== "production";
   const { user } = await getUser();

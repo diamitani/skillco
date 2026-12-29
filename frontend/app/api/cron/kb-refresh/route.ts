@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
 
       const chunks = chunk(text).slice(0, 60);
       let embeddings: number[][] | undefined;
-      if (isAiConfigured()) {
+      if (isAiConfigured() && !process.env.GROQ_API_KEY) {
         const out = await embedMany({ model: env.embedModel, values: chunks });
         embeddings = out.embeddings;
       }

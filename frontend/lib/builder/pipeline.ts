@@ -1,4 +1,5 @@
 import { generateText, streamText, Output, type LanguageModel } from "ai";
+import { createGroq } from "@ai-sdk/groq";
 import { env } from "@/lib/env";
 import { seedCardsFor, type KbCard } from "@/lib/kb/seed";
 import {
@@ -11,6 +12,8 @@ import { buildPrompt, BUILD_PROMPT_FILE } from "@/lib/builder/buildPrompt";
 
 /** USD per 1M tokens [input, output]; from https://ai-gateway.vercel.sh/v1/models (Nov 2026). */
 const PRICES: Record<string, [number, number]> = {
+  "openai/gpt-oss-20b": [0, 0],
+  "openai/gpt-oss-120b": [0, 0],
   "openai/gpt-5-mini": [0.25, 2],
   "openai/gpt-5.4-mini": [0.75, 4.5],
   "google/gemini-3-flash": [0.5, 3],
@@ -18,6 +21,12 @@ const PRICES: Record<string, [number, number]> = {
   "anthropic/claude-sonnet-5.5": [2, 10],
   "anthropic/claude-sonnet-4.6": [3, 15],
   "openai/gpt-5.4": [2.5, 15],
+};
+
+/** Free tiers cap tokens per minute, so wait and retry instead of failing the build. */
+const CALL = {
+  maxRetries: 6,
+  providerOptions: { groq: { reasoningEffort: "low", strictJsonSchema: false } },
 };
 
 export interface PipelineOptions {
@@ -47,8 +56,10 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
   const { input, emit } = opts;
   const draftId = env.draftModel;
   const finalId = opts.useStrongModel ? env.finalModel : env.draftModel;
-  const draft: LanguageModel = opts.models?.draft ?? draftId;
-  const final: LanguageModel = opts.models?.final ?? finalId;
+  // With a free Groq key the model ids are Groq's; without one they are AI Gateway ids.
+  const groq = process.env.GROQ_API_KEY ? createGroq({ apiKey: process.env.GROQ_API_KEY }) : null;
+  const draft: LanguageModel = opts.models?.draft ?? (groq ? groq(draftId) : draftId);
+  const final: LanguageModel = opts.models?.final ?? (groq ? groq(finalId) : finalId);
   let inTok = 0, outTok = 0, cost = 0;
   const meter = (model: string, u: { inputTokens?: number; outputTokens?: number }) => {
     const i = u.inputTokens ?? 0, o = u.outputTokens ?? 0;
@@ -63,7 +74,7 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
 
   // 1. Intake
   emit({ type: "stage", stage: "intake", status: "start" });
-  const r1 = await generateText({ model: draft, system: SYSTEM, output: Output.object({ schema: IntakeSchema }), prompt: intakePrompt(input.goal, input.context) });
+  const r1 = await generateText({ ...CALL, model: draft, system: SYSTEM, output: Output.object({ schema: IntakeSchema }), prompt: intakePrompt(input.goal, input.context) });
   meter(draftId, r1.usage);
   const intake = r1.output;
   intake.slug = toSlug(intake.slug || intake.title);
@@ -71,21 +82,21 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
 
   // 2. Tool & connector discovery
   emit({ type: "stage", stage: "tools", status: "start" });
-  const r2 = await generateText({ model: draft, system: SYSTEM, output: Output.object({ schema: ToolsSchema }), prompt: toolsPrompt(intake, kb) });
+  const r2 = await generateText({ ...CALL, model: draft, system: SYSTEM, output: Output.object({ schema: ToolsSchema }), prompt: toolsPrompt(intake, kb) });
   meter(draftId, r2.usage);
   const tools = r2.output;
   emit({ type: "stage", stage: "tools", status: "done", data: tools });
 
   // 3. Step plan
   emit({ type: "stage", stage: "plan", status: "start" });
-  const r3 = await generateText({ model: draft, system: SYSTEM, output: Output.object({ schema: PlanSchema }), prompt: planPrompt(intake, tools, kb) });
+  const r3 = await generateText({ ...CALL, model: draft, system: SYSTEM, output: Output.object({ schema: PlanSchema }), prompt: planPrompt(intake, tools, kb) });
   meter(draftId, r3.usage);
   const plan = r3.output;
   emit({ type: "stage", stage: "plan", status: "done", data: plan });
 
   // 4. Write SKILL.md (streamed) + references
   emit({ type: "stage", stage: "write", status: "start" });
-  const s4 = streamText({ model: final, system: SYSTEM, prompt: writePrompt(intake, tools, plan, kb) });
+  const s4 = streamText({ ...CALL, model: final, system: SYSTEM, prompt: writePrompt(intake, tools, plan, kb) });
   let body = "";
   for await (const chunk of s4.textStream) {
     body += chunk;
@@ -94,7 +105,7 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
   meter(finalId, await s4.usage);
   body = body.replace(/^```(?:markdown|md)?\s*\n/, "").replace(/\n```\s*$/, "");
 
-  const r4b = await generateText({ model: draft, system: SYSTEM, output: Output.object({ schema: ReferencesSchema }), prompt: referencesPrompt(intake, body) });
+  const r4b = await generateText({ ...CALL, model: draft, system: SYSTEM, output: Output.object({ schema: ReferencesSchema }), prompt: referencesPrompt(intake, body) });
   meter(draftId, r4b.usage);
 
   const files: SkillFiles = {};
@@ -125,7 +136,7 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
   const lint = lintSkill(files, intake.slug);
   let judge: QaReport["judge"];
   try {
-    const r5 = await generateText({ model: draft, output: Output.object({ schema: JudgeSchema }), prompt: judgePrompt(files["SKILL.md"]) });
+    const r5 = await generateText({ ...CALL, model: draft, output: Output.object({ schema: JudgeSchema }), prompt: judgePrompt(files["SKILL.md"]) });
     meter(draftId, r5.usage);
     judge = r5.output;
   } catch (e) {

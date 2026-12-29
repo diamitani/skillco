@@ -5,8 +5,8 @@ export const env = {
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
   supabaseSchema: (process.env.NEXT_PUBLIC_SUPABASE_SCHEMA || "public") as "public",
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
-  draftModel: process.env.SKILLCO_DRAFT_MODEL || "openai/gpt-5-mini",
-  finalModel: process.env.SKILLCO_FINAL_MODEL || "anthropic/claude-sonnet-5.5",
+  draftModel: process.env.SKILLCO_DRAFT_MODEL || (process.env.GROQ_API_KEY ? "openai/gpt-oss-20b" : "openai/gpt-5-mini"),
+  finalModel: process.env.SKILLCO_FINAL_MODEL || (process.env.GROQ_API_KEY ? "openai/gpt-oss-120b" : "anthropic/claude-sonnet-5.5"),
   embedModel: process.env.SKILLCO_EMBED_MODEL || "openai/text-embedding-3-small",
   stripeSecret: process.env.STRIPE_SECRET_KEY || "",
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
@@ -23,4 +23,4 @@ export const isSupabaseConfigured = () =>
 export const isStripeConfigured = () =>
   Boolean(env.stripeSecret && env.stripeSecret.length > 12);
 export const isAiConfigured = () =>
-  Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN);
+  Boolean(process.env.GROQ_API_KEY || process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN);
