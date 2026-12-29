@@ -3,6 +3,7 @@ export const env = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://www.skillco.work",
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
+  supabaseSchema: process.env.NEXT_PUBLIC_SUPABASE_SCHEMA || "public",
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
   draftModel: process.env.SKILLCO_DRAFT_MODEL || "openai/gpt-5-mini",
   finalModel: process.env.SKILLCO_FINAL_MODEL || "anthropic/claude-sonnet-5.5",
